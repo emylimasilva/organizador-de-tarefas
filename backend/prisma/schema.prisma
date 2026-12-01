@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senha     String
+  criadoEm  DateTime @default(now())
+  tarefas   Tarefa[]
+  materias  Materia[]
+
+  @@map("usuarios")
+}
+
+model Tarefa {
+  id           Int                @id @default(autoincrement())
+  titulo       String
+  descricao    String             @db.Text
+  disciplina   String
+  prazo        DateTime
+  prioridade   Prioridade
+  situacao     Situacao
+  usuarioId    Int
+  criadoEm     DateTime           @default(now())
+  usuario      Usuario            @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("tarefas")
+}
+
+model Materia {
+  id        Int               @id @default(autoincrement())
+  nome      String
+  cor       String            @default("#7468db")
+  usuarioId Int
+  criadoEm  DateTime          @default(now())
+  usuario   Usuario           @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  arquivos  MaterialArquivo[]
+
+  @@index([usuarioId])
+  @@map("materias")
+}
+
+model MaterialArquivo {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  nomeArq   String
+  tipo      String
+  tamanho   Int
+  materiaId Int
+  criadoEm  DateTime @default(now())
+  materia   Materia  @relation(fields: [materiaId], references: [id], onDelete: Cascade)
+
+  @@index([materiaId])
+  @@map("materiais")
+}
+
+enum Prioridade {
+  BAIXA
+  MEDIA
+  ALTA
+}
+
+enum Situacao {
+  PENDENTE
+  EM_ANDAMENTO
+  CONCLUIDA
+}
